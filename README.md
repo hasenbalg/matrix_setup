@@ -1,4 +1,4 @@
-# Synapse Homeserver Ansible setup
+# Synapse Homeserver Ansible Setup
 
 This is my setup for a **Synapse Matrix Homeserver** with `docker compose`, *Postgres*, *Caddy* and `Ansible`. 
 
