@@ -1,0 +1,70 @@
+---
+- name: Deploy Synapse with Postgres via Docker Compose
+  hosts: synapse
+  become: true
+
+  vars:
+    synapse_base_dir: /opt/synapse
+    synapse_data_dir: "{{ synapse_base_dir }}/data"
+    synapse_media_dir: "{{ synapse_base_dir }}/media"
+    synapse_config_dir: "{{ synapse_base_dir }}/config"
+
+  tasks:
+    - name: Ensure synapse directory structure exists
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0750"
+        owner: 991
+        group: 991
+      loop:
+        - "{{ synapse_base_dir }}"
+        - "{{ synapse_data_dir }}"
+        - "{{ synapse_media_dir }}"
+        - "{{ synapse_config_dir }}"
+
+    - name: Deploy Caddyfile
+      ansible.builtin.template:
+        src: Caddyfile.j2
+        dest: "{{ synapse_base_dir }}/Caddyfile"
+        mode: "0644"
+      notify: Restart Synapse Stack
+
+    - name: Deploy synapse.env from template
+      ansible.builtin.template:
+        src: synapse.env.j2
+        dest: "{{ synapse_base_dir }}/synapse.env"
+        mode: "0600"
+      notify: Restart Synapse Stack
+
+    - name: Deploy docker-compose.yaml
+      ansible.builtin.copy:
+        src: docker-compose.yaml
+        dest: "{{ synapse_base_dir }}/docker-compose.yaml"
+        mode: "0644"
+      notify: Restart Synapse Stack
+
+    - name: Deploy homeserver.yaml
+      ansible.builtin.template:
+        src: homeserver.yaml.j2
+        dest: "{{ synapse_data_dir }}/homeserver.yaml"
+        # mode: "0644"
+        mode: "0750"
+        owner: 991
+        group: 991
+      notify: Restart Synapse Stack
+
+    - name: Ensure Synapse stack is running
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: "{{ synapse_base_dir }}"
+      register: compose_up
+      changed_when: "'Creating' in compose_up.stdout or 'Recreating' in compose_up.stdout or 'Pulling' in compose_up.stdout"
+
+  handlers:
+    - name: Restart Synapse Stack
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: "{{ synapse_base_dir }}"
+      register: compose_restart
+      changed_when: "'Creating' in compose_restart.stdout or 'Recreating' in compose_restart.stdout or 'Pulling' in compose_restart.stdout"
