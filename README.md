@@ -4,7 +4,9 @@ This is my setup for a **Synapse Matrix Homeserver** with `docker compose`, *Pos
 
 Check the `inventory-example.yaml` file. Copy this file and insert your own data.
 
+
 Before you start:
+
     - create a DNS record
     - install docker on the server
     - open 80 and 443 on the FW
