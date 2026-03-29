@@ -2,7 +2,12 @@
 
 This is my setup for a **Synapse Matrix Homeserver** with `docker compose`, *Postgres*, *Caddy* and `Ansible`. 
 
-Check the `inventory-example.yaml` file. Copy this file and insert your own data. 
+Check the `inventory-example.yaml` file. Copy this file and insert your own data.
+
+Before you start:
+    - create a DNS record
+    - install docker on the server
+    - open 80 and 443 on the FW
 
 To deploy it use `ansible-playbook -i inventory.yml playbook.yaml`.
 
